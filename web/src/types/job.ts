@@ -9,6 +9,7 @@ export type Longitude = Brand<number, 'Longitude'>;
 
 export type ExperienceTier = 'Entry' | 'Mid' | 'Senior' | 'Lead' | 'Principal';
 export type WorkplaceModel = 'Remote' | 'Hybrid' | 'On-site';
+export type JobDomain = 'Engineering & Tech' | 'Sales' | 'Marketing' | 'Finance';
 
 export type TechHubCity =
   | 'Bengaluru'
@@ -26,6 +27,7 @@ export type TechHubCity =
 export interface Job {
   id: number | string;
   title: string;
+  domain?: JobDomain | string;
   company: string;
   company_logo?: string;
   company_domain?: string;
@@ -58,6 +60,7 @@ export type NoticePeriodFilter = 'Any' | 'Immediate / <= 30 Days' | '30-60 Days'
 
 export interface FilterState {
   searchQuery: string;
+  selectedDomain?: JobDomain | 'All' | string;
   selectedCity: string;
   selectedHub: string;
   experienceLevels: string[];

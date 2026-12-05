@@ -1,8 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { FilterState, NoticePeriodFilter } from '../types/job';
-import { Search, SlidersHorizontal, IndianRupee, RotateCcw, MapPin, Loader2, X, Sparkles, Clock } from 'lucide-react';
+import { Search, SlidersHorizontal, IndianRupee, RotateCcw, MapPin, Loader2, X, Sparkles, Clock, ChevronDown } from 'lucide-react';
 import { lookupPincode, PincodeInfo } from '../lib/pincodeService';
 import { trackEvent } from '../lib/analytics';
+import { normalizeHubName } from '../lib/filterUtils';
 
 interface FilterBarProps {
   filters: FilterState;
@@ -23,17 +24,36 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 }) => {
   const [localSearch, setLocalSearch] = React.useState(filters.searchQuery);
   const [isMobileExpanded, setIsMobileExpanded] = React.useState(false);
+  const [isMoreFiltersOpen, setIsMoreFiltersOpen] = useState(false);
+  const moreFiltersRef = useRef<HTMLDivElement>(null);
 
-  // Dynamic hub list: when a city is selected, show only hubs belonging to that city
+  useEffect(() => {
+    if (!isMoreFiltersOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (moreFiltersRef.current && !moreFiltersRef.current.contains(e.target as Node)) {
+        setIsMoreFiltersOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMoreFiltersOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMoreFiltersOpen]);
+
+  // Dynamic hub list: when a city is selected, show only hubs belonging to that city, normalized & deduplicated
   const visibleHubs = useMemo(() => {
-    if (!filters.selectedCity || filters.selectedCity === 'All Cities') {
-      return hubs;
-    }
-    if (cityHubMap && cityHubMap[filters.selectedCity]) {
-      return cityHubMap[filters.selectedCity];
-    }
-    // Fallback: if cityHubMap wasn't passed, return all hubs
-    return hubs;
+    const rawHubs =
+      !filters.selectedCity || filters.selectedCity === 'All Cities'
+        ? hubs
+        : cityHubMap && cityHubMap[filters.selectedCity]
+          ? cityHubMap[filters.selectedCity]
+          : hubs;
+    return Array.from(new Set(rawHubs.map((h) => normalizeHubName(h)).filter(Boolean)));
   }, [filters.selectedCity, hubs, cityHubMap]);
 
   // PIN Code Auto-Search & Geocoding State
@@ -271,6 +291,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   const experienceOptions = ['Entry', 'Mid', 'Senior', 'Lead'];
   const workplaceOptions = ['Remote', 'Hybrid', 'On-site'];
   const noticeOptions: NoticePeriodFilter[] = ['Any', 'Immediate / <= 30 Days', '30-60 Days', '> 60 Days'];
+  const domainOptions = [
+    { label: 'All', value: 'All' },
+    { label: 'Tech', value: 'Engineering & Tech' },
+    { label: 'Sales', value: 'Sales' },
+    { label: 'Marketing', value: 'Marketing' },
+    { label: 'Finance', value: 'Finance' },
+  ];
 
   const toggleExperience = (exp: string) => {
     const exists = filters.experienceLevels.includes(exp);
@@ -310,7 +337,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400 dark:text-zinc-500" />
           <input
             type="text"
-            placeholder="Search role, skills, or try AI search (e.g. 'Remote Senior React in Bengaluru')..."
+            placeholder="Try 'Hybrid Performance Marketing in Gurugram' or 'Senior React in Bengaluru'"
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
             onKeyDown={(e) => {
@@ -397,7 +424,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             className="w-full truncate rounded-lg border border-zinc-200 bg-zinc-50/50 py-2 px-2.5 text-xs font-medium text-zinc-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
           >
             <option value="All Hubs">
-              {filters.selectedCity !== 'All Cities' ? `All ${filters.selectedCity} Hubs` : 'All Tech Hubs / Zones'}
+              {filters.selectedCity !== 'All Cities' ? `All ${filters.selectedCity} Hubs` : 'Hubs / Business Districts'}
             </option>
             {visibleHubs.map((hub) => (
               <option key={hub} value={hub} className="dark:bg-zinc-800 dark:text-zinc-100">
@@ -474,6 +501,29 @@ export const FilterBar: React.FC<FilterBarProps> = ({
       <div className={`flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-2.5 dark:border-zinc-800/60 ${
         isMobileExpanded ? 'flex' : 'hidden sm:flex'
       }`}>
+        {/* Domain / Department Pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            Domain:
+          </span>
+          {domainOptions.map((dom) => {
+            const active = (filters.selectedDomain || 'All') === dom.value;
+            return (
+              <button
+                key={dom.value}
+                onClick={() => onFilterChange({ ...filters, selectedDomain: dom.value })}
+                className={`rounded-md px-3 py-1.5 min-h-[36px] text-xs font-medium transition ${
+                  active
+                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
+                    : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
+                }`}
+              >
+                {dom.label}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Experience Pills */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
@@ -520,33 +570,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           })}
         </div>
 
-        {/* Notice Period / Joiner Urgency Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            <Clock className="h-3 w-3 text-amber-500" />
-            <span>Notice:</span>
-          </span>
-          {noticeOptions.map((np) => {
-            const active = (filters.noticePeriod || 'Any') === np;
-            return (
-              <button
-                key={np}
-                onClick={() => handleNoticeChange(np)}
-                className={`rounded-md px-2.5 py-1.5 min-h-[36px] text-xs font-medium transition ${
-                  active && np !== 'Any'
-                    ? 'bg-amber-600 text-white shadow-sm shadow-amber-500/20 dark:bg-amber-500 dark:text-zinc-950 font-semibold'
-                    : active && np === 'Any'
-                    ? 'bg-zinc-200 text-zinc-800 font-semibold dark:bg-zinc-700 dark:text-zinc-100'
-                    : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
-                }`}
-              >
-                {np === 'Immediate / <= 30 Days' ? 'Immediate / ≤30d' : np}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Saved Jobs Filter */}
+        {/* Saved Jobs & More Filters */}
         <div className="flex items-center gap-2">
           <button
             onClick={() => onFilterChange({ ...filters, showSavedOnly: !filters.showSavedOnly })}
@@ -559,26 +583,93 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             <span className="hidden sm:inline">Saved Jobs</span>
             <span className="sm:hidden">Saved</span>
           </button>
-        </div>
 
-        {/* Min Salary Filter */}
-        <div className="flex items-center gap-4">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            Min Salary:
-          </span>
-          <div className="flex items-center gap-1 text-xs font-bold text-zinc-700 dark:text-zinc-300 min-w-[58px]">
-            <IndianRupee className="h-3.5 w-3.5 text-emerald-500" />
-            <span>{filters.minSalaryLPA > 0 ? `${filters.minSalaryLPA} LPA+` : 'Any'}</span>
-          </div>
-          <input
-            type="range"
-            min="0"
-            max="40"
-            step="5"
-            value={filters.minSalaryLPA}
-            onChange={(e) => onFilterChange({ ...filters, minSalaryLPA: parseInt(e.target.value, 10) })}
-            className="h-1.5 w-24 cursor-pointer accent-blue-600"
-          />
+          {/* More Filters Popover (Notice + Min Salary) */}
+          {(() => {
+            const moreFiltersCount =
+              (filters.noticePeriod && filters.noticePeriod !== 'Any' ? 1 : 0) +
+              (filters.minSalaryLPA > 0 ? 1 : 0);
+            return (
+              <div className="relative" ref={moreFiltersRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsMoreFiltersOpen((prev) => !prev)}
+                  aria-expanded={isMoreFiltersOpen}
+                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 min-h-[36px] text-xs font-medium transition border ${
+                    isMoreFiltersOpen || moreFiltersCount > 0
+                      ? 'border-blue-500/40 bg-blue-50 text-blue-700 dark:border-blue-500/40 dark:bg-blue-950/50 dark:text-blue-300'
+                      : 'border-zinc-200 bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
+                  }`}
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <span>More Filters</span>
+                  {moreFiltersCount > 0 && (
+                    <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white">
+                      {moreFiltersCount}
+                    </span>
+                  )}
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isMoreFiltersOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {isMoreFiltersOpen && (
+                  <div className="absolute right-0 top-full z-30 mt-2 w-72 sm:w-80 rounded-xl border border-zinc-200 bg-white p-3.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+                    <div className="flex flex-col gap-3.5">
+                      {/* Notice Period / Joiner Urgency Pills */}
+                      <div className="flex flex-col gap-1.5">
+                        <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                          <Clock className="h-3 w-3 text-amber-500" />
+                          <span>Notice Period</span>
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {noticeOptions.map((np) => {
+                            const active = (filters.noticePeriod || 'Any') === np;
+                            return (
+                              <button
+                                key={np}
+                                type="button"
+                                onClick={() => handleNoticeChange(np)}
+                                className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
+                                  active && np !== 'Any'
+                                    ? 'bg-amber-600 text-white shadow-sm shadow-amber-500/20 dark:bg-amber-500 dark:text-zinc-950 font-semibold'
+                                    : active && np === 'Any'
+                                    ? 'bg-zinc-200 text-zinc-800 font-semibold dark:bg-zinc-700 dark:text-zinc-100'
+                                    : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
+                                }`}
+                              >
+                                {np === 'Immediate / <= 30 Days' ? 'Immediate / ≤30d' : np}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Min Salary Filter */}
+                      <div className="flex flex-col gap-1.5 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                            Min Salary
+                          </span>
+                          <div className="flex items-center gap-1 text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            <IndianRupee className="h-3.5 w-3.5 text-emerald-500" />
+                            <span>{filters.minSalaryLPA > 0 ? `${filters.minSalaryLPA} LPA+` : 'Any'}</span>
+                          </div>
+                        </div>
+                        <input
+                          type="range"
+                          min="0"
+                          max="40"
+                          step="5"
+                          value={filters.minSalaryLPA}
+                          onChange={(e) => onFilterChange({ ...filters, minSalaryLPA: parseInt(e.target.value, 10) })}
+                          className="h-1.5 w-full cursor-pointer accent-blue-600"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </div>
     </div>

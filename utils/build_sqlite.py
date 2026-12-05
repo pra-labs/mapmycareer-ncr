@@ -188,6 +188,7 @@ def build_sqlite(repo_root: Path):
         CREATE TABLE jobs (
             id TEXT PRIMARY KEY,
             title TEXT,
+            domain TEXT DEFAULT 'Engineering & Tech',
             company TEXT,
             company_domain TEXT,
             company_logo TEXT,
@@ -216,6 +217,7 @@ def build_sqlite(repo_root: Path):
     for item in jobs:
         job_id = str(item.get("id"))
         title = item.get("title") or ""
+        domain = item.get("domain") or "Engineering & Tech"
         company = item.get("company") or ""
         company_domain = item.get("company_domain") or ""
         company_logo = item.get("company_logo") or ""
@@ -252,6 +254,7 @@ def build_sqlite(repo_root: Path):
             (
                 job_id,
                 title,
+                domain,
                 company,
                 company_domain,
                 company_logo,
@@ -279,13 +282,13 @@ def build_sqlite(repo_root: Path):
     cur.executemany(
         """
         INSERT INTO jobs (
-            id, title, company, company_domain, company_logo,
+            id, title, domain, company, company_domain, company_logo,
             experience_yoe, experience_level, standard_level,
             city, city_slug, corridor, corridor_slug, hub,
             lat, lon, skills_json, salary_range, workplace_model,
             apply_url, source, last_verified_at, raw_json
         ) VALUES (
-            ?, ?, ?, ?, ?,
+            ?, ?, ?, ?, ?, ?,
             ?, ?, ?,
             ?, ?, ?, ?, ?,
             ?, ?, ?, ?, ?,

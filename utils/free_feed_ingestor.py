@@ -109,6 +109,62 @@ TARGET_TECH_PATTERNS = [
     r'\bplatform\s+engineer\b',
 ]
 
+SALES_PATTERNS = [
+    r'\baccount\s+executive\b',
+    r'\bbdr\b',
+    r'\bsdr\b',
+    r'\bbusiness\s+development\b',
+    r'\benterprise\s+sales\b',
+    r'\binside\s+sales\b',
+    r'\bkey\s+account\s+manager\b',
+    r'\brevenue\s+operations\b',
+    r'\brevops\b',
+    r'\bsales\s+(manager|lead|director|representative|specialist)\b',
+]
+
+MARKETING_PATTERNS = [
+    r'\bperformance\s+marketing\b',
+    r'\bgrowth\s+marketing\b',
+    r'\bseo\b',
+    r'\bsem\b',
+    r'\bproduct\s+marketing\b',
+    r'\bpmm\b',
+    r'\bbrand\s+manager\b',
+    r'\bcontent\s+strategist\b',
+    r'\bdigital\s+marketing\b',
+    r'\bmarketing\s+(manager|lead|specialist|analyst)\b',
+]
+
+FINANCE_PATTERNS = [
+    r'\bfinancial\s+analyst\b',
+    r'\bfp&a\b',
+    r'\bfp\s*&\s*a\b',
+    r'\bchartered\s+accountant\b',
+    r'\binvestment\s+banking\b',
+    r'\bcorporate\s+finance\b',
+    r'\baudit\b',
+    r'\btaxation\b',
+    r'\bfinops\b',
+    r'\brisk\s+analyst\b',
+    r'\baccounting\s+(manager|analyst)\b',
+]
+
+def classify_domain(title: str, tags: Optional[List[str]] = None) -> str:
+    """Classifies a job into Engineering & Tech, Sales, Marketing, or Finance."""
+    text = (title or "").lower()
+    if tags:
+        text += " " + " ".join([clean_text(t).lower() for t in tags])
+    for pat in SALES_PATTERNS:
+        if re.search(pat, text):
+            return "Sales"
+    for pat in MARKETING_PATTERNS:
+        if re.search(pat, text):
+            return "Marketing"
+    for pat in FINANCE_PATTERNS:
+        if re.search(pat, text):
+            return "Finance"
+    return "Engineering & Tech"
+
 FOREIGN_TITLE_PATTERNS = [
     r'\(m/w/d\)', r'\(all genders\)', r'\(m/f/d\)', r'werkstudent', r'gmbh',
     r'entwickler', r'berater', r'spezialist', r'techniker', r'leiter', r'praktikant',
@@ -226,6 +282,12 @@ def detect_skills(text: str, tags: Optional[List[str]] = None) -> List[str]:
         return ["React", "Node.js", "TypeScript", "PostgreSQL", "Tailwind CSS", "REST APIs"]
     if any(k in t for k in ["mobile", "android", "ios", "flutter", "react native"]):
         return ["React Native", "Flutter", "Swift", "Kotlin", "Mobile App Development"]
+    if any(k in t for k in ["account executive", "bdr", "sdr", "sales", "revops", "revenue operations", "business development"]):
+        return ["Salesforce", "HubSpot", "B2B Sales", "Pipeline Management", "CRM", "Outbound Prospecting"]
+    if any(k in t for k in ["performance marketing", "growth marketing", "seo", "sem", "product marketing", "pmm", "brand manager", "content strategist", "digital marketing"]):
+        return ["Google Ads", "Meta Ads", "SEO/SEM", "HubSpot", "Google Analytics", "Content Strategy"]
+    if any(k in t for k in ["financial analyst", "fp&a", "chartered accountant", "investment banking", "corporate finance", "audit", "taxation", "finops", "risk analyst"]):
+        return ["Financial Modeling", "SAP FICO", "Tally", "Excel", "CFA/CA", "Corporate Finance"]
     return ["Python", "JavaScript", "React", "AWS", "SQL", "Microservices"]
 
 
@@ -297,9 +359,11 @@ def normalize_remoteok_job(item: Dict[str, Any], now_iso: str) -> Optional[Dict[
     yoe, exp, std = detect_experience(title)
     sal_range, sal_min, sal_max = get_salary_by_level(exp)
     skills = detect_skills(title, tags)
+    domain = classify_domain(title, tags)
 
     return {
         "title": title,
+        "domain": domain,
         "company": company_name,
         "company_domain": company_domain,
         "company_logo": company_logo,

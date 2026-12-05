@@ -3,19 +3,32 @@ import Fuse from 'fuse.js';
 
 export function parseSalaryLPA(salaryRange?: string): { min: number; max: number } {
   if (!salaryRange) return { min: 0, max: 0 };
-  
+
   const matches = salaryRange.match(/(\d+(?:\.\d+)?)/g);
   if (!matches || matches.length === 0) return { min: 0, max: 0 };
-  
-  if (matches.length >= 2) {
+
+  const nums = matches.map((m) => parseFloat(m)).filter((n) => !Number.isNaN(n));
+  if (nums.length === 0) return { min: 0, max: 0 };
+
+  // Handle Sales OTE / variable structures like "₹12 LPA Base + ₹8 LPA OTE"
+  const lower = salaryRange.toLowerCase();
+  if (nums.length >= 2 && lower.includes('+') && /\b(ote|variable|commission|bonus|incentive)\b/.test(lower)) {
+    const base = nums[0];
+    const variable = nums[1];
     return {
-      min: parseFloat(matches[0]),
-      max: parseFloat(matches[1]),
+      min: base,
+      max: base + variable,
     };
   }
-  
-  const single = parseFloat(matches[0]);
-  return { min: single, max: single };
+
+  if (nums.length >= 2) {
+    return {
+      min: Math.min(nums[0], nums[1]),
+      max: Math.max(nums[0], nums[1]),
+    };
+  }
+
+  return { min: nums[0], max: nums[0] };
 }
 
 /**
@@ -119,6 +132,11 @@ export function filterJobs(jobs: Job[], filters: FilterState, savedJobIds?: Set<
       threshold: 0.35,
     });
     result = fuse.search(filters.searchQuery.trim()).map((res) => res.item);
+  }
+
+  // 1.5 Domain / Department Filter
+  if (filters.selectedDomain && filters.selectedDomain !== 'All') {
+    result = result.filter((j) => (j.domain || 'Engineering & Tech') === filters.selectedDomain);
   }
 
   // 2. City Filter

@@ -46,6 +46,13 @@ NCR_FALLBACK_HUBS: Dict[str, Tuple[float, float, str]] = {
     "okhla": (28.5420, 77.2730, "Okhla Industrial Area Phase III, South Delhi, New Delhi"),
     "saket": (28.5284, 77.2185, "Saket District Centre, South Delhi, New Delhi"),
     "connaught place": (28.6315, 77.2200, "Connaught Place (Barakhamba / KG Marg), Central Delhi, New Delhi"),
+    "bkc": (19.0653, 72.8681, "Bandra Kurla Complex (BKC), Mumbai, Maharashtra"),
+    "bandra kurla complex": (19.0653, 72.8681, "Bandra Kurla Complex (BKC), Mumbai, Maharashtra"),
+    "nariman point": (18.9256, 72.8242, "Nariman Point, South Mumbai, Maharashtra"),
+    "lower parel": (18.9982, 72.8267, "Lower Parel, Mumbai, Maharashtra"),
+    "gift city": (23.1605, 72.6837, "GIFT City (Gujarat International Finance Tec-City), Gandhinagar, Gujarat"),
+    "mg road": (28.4810, 77.0806, "MG Road Commercial Corridor, Gurugram, Haryana"),
+    "mg road bengaluru": (12.9756, 77.6066, "MG Road, Central Business District, Bengaluru, Karnataka"),
     "jasola": (28.5390, 77.2880, "Jasola District Centre, South Delhi, New Delhi"),
     "netaji subhash place": (28.6980, 77.1520, "Netaji Subhash Place (Pitampura), North West Delhi, Delhi"),
     "nehru place": (28.5490, 77.2520, "Nehru Place Financial & IT District, South Delhi, New Delhi")

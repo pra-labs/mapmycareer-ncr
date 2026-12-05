@@ -126,16 +126,16 @@ def detect_skills(text: str) -> List[str]:
         return ["Figma", "UI/UX", "User Research", "Wireframing", "Design Systems", "Prototyping"]
     if any(k in t for k in ["security", "cyber", "infosec", "soc", "penetration"]):
         return ["Cybersecurity", "SIEM", "Splunk", "OWASP", "Penetration Testing", "SOC", "Cloud Security"]
-    if any(k in t for k in ["account executive", "sales", "bdr", "sdr", "business development"]):
-        return ["Salesforce", "Enterprise Sales", "B2B Sales", "MEDDPICC", "Lead Generation", "Pipeline Management"]
+    if any(k in t for k in ["account executive", "sales", "bdr", "sdr", "business development", "revops", "revenue operations", "key account"]):
+        return ["Salesforce", "HubSpot", "Enterprise Sales", "B2B Sales", "MEDDPICC", "Pipeline Management"]
     if any(k in t for k in ["customer success", "client success", "account manager", "csm"]):
         return ["Customer Success", "Salesforce", "Retention", "QBRs", "Zendesk", "Client Onboarding"]
-    if any(k in t for k in ["marketing", "growth", "seo", "content", "brand"]):
-        return ["Growth Marketing", "Google Analytics", "SEO", "PPC/SEM", "HubSpot", "A/B Testing"]
+    if any(k in t for k in ["marketing", "growth", "seo", "sem", "content", "brand", "pmm"]):
+        return ["Growth Marketing", "Google Ads", "Meta Ads", "SEO/SEM", "HubSpot", "Google Analytics"]
     if any(k in t for k in ["operations", "chief of staff", "bizops", "strategy"]):
         return ["Business Operations", "KPI Dashboards", "Process Optimization", "OKRs", "Financial Modeling"]
-    if any(k in t for k in ["finance", "financial", "accounting", "fp&a", "audit", "tax"]):
-        return ["Financial Modeling", "FP&A", "Variance Analysis", "Excel/VBA", "GAAP/IFRS", "NetSuite"]
+    if any(k in t for k in ["finance", "financial", "accounting", "fp&a", "audit", "tax", "finops", "chartered accountant", "investment banking", "risk analyst"]):
+        return ["Financial Modeling", "FP&A", "SAP FICO", "Tally", "CFA/CA", "Excel/VBA"]
     if any(k in t for k in ["recruiter", "talent", "human resources", "hr ", "people ops"]):
         return ["Technical Recruiting", "Candidate Sourcing", "Greenhouse", "ATS", "People Operations", "HRIS"]
     if any(k in t for k in ["data", "ml", "ai", "machine learning", "analytics"]):
@@ -168,6 +168,17 @@ def atomic_save(data: Any, path: str):
         json.dump(data, f, indent=2, ensure_ascii=False)
     os.replace(tmp_path, path)
 
+def classify_domain(title: str) -> str:
+    t = (title or "").lower()
+    if any(k in t for k in ["account executive", "bdr", "sdr", "business development", "enterprise sales", "inside sales", "key account", "revenue operations", "revops", "sales"]):
+        return "Sales"
+    if any(k in t for k in ["performance marketing", "growth marketing", "seo", "sem", "product marketing", "pmm", "brand manager", "content strategist", "digital marketing", "marketing"]):
+        return "Marketing"
+    if any(k in t for k in ["financial analyst", "fp&a", "chartered accountant", "investment banking", "corporate finance", "audit", "taxation", "finops", "risk analyst", "finance", "accounting"]):
+        return "Finance"
+    return "Engineering & Tech"
+
+
 def build_job(c: Dict, title: str, url: str, loc: str, remote: bool, src: str, now_iso: str) -> Optional[Dict[str, Any]]:
     if not is_valid_title(title):
         return None
@@ -194,7 +205,7 @@ def build_job(c: Dict, title: str, url: str, loc: str, remote: bool, src: str, n
     hub = CITY_HUBS[matched_city]
     company_name = c.get("name", "Tech Startup")
     return {
-        "title": title, "company": company_name, "company_domain": c["domain"],
+        "title": title, "domain": classify_domain(title), "company": company_name, "company_domain": c["domain"],
         "experience_yoe": yoe, "experience_level": exp, "job_type": "Full-time",
         "city": matched_city, "hub": hub["default_hub"],
         "lat": hub["lat"] + (random.random()-0.5)*0.01,

@@ -35,13 +35,30 @@ export const JobCard: React.FC<JobCardProps> = ({ job, isSelected, isSaved, matc
     }
   };
 
+  const rawDomain = job.domain || 'Engineering & Tech';
+  const domainLabel = rawDomain === 'Engineering & Tech' ? 'Tech' : rawDomain;
+
+  const formatLocation = () => {
+    const raw = job.hub
+      ? (job.city ? `${job.hub}, ${job.city}` : job.hub)
+      : (job.city || job.location || 'India');
+    const parts = raw
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const deduped = parts.filter(
+      (part, idx) => idx === 0 || part.toLowerCase() !== parts[idx - 1].toLowerCase()
+    );
+    return deduped.join(', ') || 'India';
+  };
+
   const logoSrc = !imgError ? (job.company_logo || getCleanLogoUrl(job.company, job.company_domain)) : null;
 
   return (
     <div
       onClick={() => onSelect(job)}
-      onMouseEnter={() => onHover && onHover(job)}
-      onMouseLeave={() => onHover && onHover(null)}
+      onMouseEnter={() => onHover?.(job)}
+      onMouseLeave={() => onHover?.(null)}
       className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border p-4 transition-all duration-200 hover:shadow-lg ${
         isSelected
           ? 'border-blue-500 bg-blue-50/40 ring-2 ring-blue-500/20 dark:border-blue-400 dark:bg-blue-950/30'
@@ -88,15 +105,20 @@ export const JobCard: React.FC<JobCardProps> = ({ job, isSelected, isSaved, matc
                   <span>{matchResult.matchScore}% Match</span>
                 </span>
               )}
-              {job.experience_level && (
-                <span
-                  className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${getBadgeColor(
-                    job.experience_level
-                  )}`}
-                >
-                  {job.experience_level}
+              <div className="flex items-center gap-1">
+                {job.experience_level && (
+                  <span
+                    className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${getBadgeColor(
+                      job.experience_level
+                    )}`}
+                  >
+                    {job.experience_level}
+                  </span>
+                )}
+                <span className="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 ring-1 ring-inset ring-zinc-500/15 dark:bg-zinc-800/80 dark:text-zinc-400 dark:ring-zinc-700/60">
+                  {domainLabel}
                 </span>
-              )}
+              </div>
               {/* Notice Period / Joiner Urgency Badge */}
               <span
                 className={`flex items-center gap-1 shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset ${
@@ -130,7 +152,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, isSelected, isSaved, matc
           <div className="flex items-center gap-1" title={job.location || job.hub || job.city}>
             <MapPin className="h-3.5 w-3.5 text-rose-500 shrink-0" />
             <span className="line-clamp-1 font-medium text-zinc-700 dark:text-zinc-300">
-              {job.hub ? `${job.hub}, ${job.city}` : (job.city || job.location || 'India')}
+              {formatLocation()}
             </span>
           </div>
           {job.salary_range && (

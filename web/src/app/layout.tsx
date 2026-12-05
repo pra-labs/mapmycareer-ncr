@@ -171,7 +171,7 @@ const jsonLd = {
         'Interactive Leaflet Pin Clusters',
         'Hiring Density Heatmaps',
         'Campus & Tech Park Coordinates',
-        '25,000+ Verified Live Tech Openings Across Indian Tech Hubs',
+        '25,000+ Verified Live Career Openings Across Indian Hubs (Tech, Sales, Marketing, Finance)',
         'Inline Filtering by Stack, Experience, and Work Model',
         'Metro Line & Commute Radius Integration',
       ],
@@ -209,7 +209,7 @@ const jsonLd = {
     {
       '@type': 'ItemList',
       '@id': 'https://www.mapmycareer.online/#job-openings',
-      name: 'Verified Tech Openings in India',
+      name: 'Verified Career Openings in India',
       description: 'Directory of verified software engineering, platform, data, and ML openings mapped across India tech corridors.',
       numberOfItems: 25000,
       itemListElement: [

@@ -480,7 +480,7 @@ export default function Home() {
           {/* Right: Map Explorer */}
           <div
             style={{ width: typeof window !== 'undefined' && window.innerWidth >= 1024 ? `calc(${100 - feedWidthPercent}% - 8px)` : '100%' }}
-            className={`h-full flex-1 ${
+            className={`h-full flex-1 lg:sticky lg:top-20 ${
               mobileTab === 'map'
                 ? 'block relative'
                 : 'hidden lg:block'

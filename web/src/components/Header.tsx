@@ -60,7 +60,7 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </div>
           <p className="hidden text-xs text-zinc-500 dark:text-zinc-400 sm:block">
-            Interactive Geo-Spatial Tech Openings & CareerForge Utility Engines
+            Interactive Geo-Spatial Career & Job Radar
           </p>
         </div>
       </div>
