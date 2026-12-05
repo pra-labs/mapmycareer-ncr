@@ -218,7 +218,8 @@ export default function Home() {
   const domainCounts = useMemo(() => {
     const counts: Record<string, number> = { All: allJobs.length };
     allJobs.forEach((job) => {
-      const domain = job.domain || 'Other';
+      const raw = (job.domain || '').trim();
+      const domain = !raw || raw === 'Tech' || raw === 'Engineering & Tech' ? 'Engineering & Tech' : raw;
       counts[domain] = (counts[domain] || 0) + 1;
     });
     return counts;
