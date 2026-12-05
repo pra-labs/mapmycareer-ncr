@@ -670,7 +670,7 @@ export const MapViewInner: React.FC<MapViewInnerProps> = ({
         onClick={() => setTileTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         title={tileTheme === 'dark' ? 'Switch to Light Map' : 'Switch to Dark Map'}
         aria-label={tileTheme === 'dark' ? 'Switch to Light Map' : 'Switch to Dark Map'}
-        className="absolute top-3 right-3 z-10 flex items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-md backdrop-blur-md transition-colors hover:bg-white dark:border-zinc-700/80 dark:bg-zinc-900/90 dark:text-zinc-200 dark:hover:bg-zinc-900"
+        className="absolute top-3 right-3 z-[1000] flex items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-md backdrop-blur-md transition-colors hover:bg-white dark:border-zinc-700/80 dark:bg-zinc-900/90 dark:text-zinc-200 dark:hover:bg-zinc-900"
       >
         {tileTheme === 'dark' ? (
           <>
