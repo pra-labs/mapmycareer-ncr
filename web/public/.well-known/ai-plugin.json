@@ -1,0 +1,17 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "MapMyCareer",
+  "name_for_model": "mapmycareer_india_jobs",
+  "description_for_human": "Interactive geo-spatial career radar for Tech, Sales, Marketing, and Finance openings across Indian cities and business districts.",
+  "description_for_model": "Query live Indian job openings across Engineering & Tech, Sales, Marketing, and Finance in Delhi NCR (Gurugram DLF Cyber City, Golf Course Road, Aerocity, Connaught Place, Noida), Bengaluru (ORR, Whitefield, MG Road), Mumbai (BKC, Lower Parel, Nariman Point), Hyderabad, Pune, Chennai, and GIFT City. Supports filtering by domain, city, hub, experience level, workplace mode, and minimum LPA salary (including Base + OTE).",
+  "auth": {
+    "type": "none"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://www.mapmycareer.online/llms-full.txt"
+  },
+  "logo_url": "https://www.mapmycareer.online/favicon.ico",
+  "contact_email": "pralabs24@gmail.com",
+  "legal_info_url": "https://www.mapmycareer.online/"
+}

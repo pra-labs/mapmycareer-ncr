@@ -19,6 +19,13 @@ import {
 import { getJobsByCityAndCorridor, getAllCityCorridorPairs } from '@/lib/db';
 import { CorridorMiniMap } from '@/components/CorridorMiniMap';
 
+const DOMAIN_SLUG_MAP: Record<string, { label: string; value: string }> = {
+  tech: { label: 'Engineering & Tech', value: 'Engineering & Tech' },
+  sales: { label: 'Sales', value: 'Sales' },
+  marketing: { label: 'Marketing', value: 'Marketing' },
+  finance: { label: 'Finance', value: 'Finance' },
+};
+
 interface CorridorPageProps {
   params: Promise<{ city: string; corridor: string }>;
 }
@@ -33,6 +40,20 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: CorridorPageProps): Promise<Metadata> {
   const { city, corridor } = await params;
+  const domainInfo = DOMAIN_SLUG_MAP[corridor.toLowerCase()];
+  if (domainInfo) {
+    const cityLabel = city.charAt(0).toUpperCase() + city.slice(1).replace(/-/g, ' ');
+    const title = `${domainInfo.label} Jobs in ${cityLabel} | MapMyCareer`;
+    const description = `Explore verified ${domainInfo.label} openings in ${cityLabel} with interactive geo-spatial office mapping and INR LPA salary benchmarks.`;
+    return {
+      title,
+      description,
+      alternates: {
+        canonical: `https://www.mapmycareer.online/jobs/${city}/${corridor}`,
+      },
+    };
+  }
+
   const config = getCorridorConfig(city, corridor);
 
   if (!config) {
@@ -70,6 +91,36 @@ export async function generateMetadata({ params }: CorridorPageProps): Promise<M
 
 export default async function CorridorJobsPage({ params }: CorridorPageProps) {
   const { city, corridor } = await params;
+  const domainInfo = DOMAIN_SLUG_MAP[corridor.toLowerCase()];
+  if (domainInfo) {
+    const cityLabel = city.charAt(0).toUpperCase() + city.slice(1).replace(/-/g, ' ');
+    const domainSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: `${domainInfo.label} Jobs in ${cityLabel}`,
+      url: `https://www.mapmycareer.online/jobs/${city}/${corridor}`,
+      isPartOf: { '@type': 'WebSite', name: 'MapMyCareer', url: 'https://www.mapmycareer.online' },
+    };
+    return (
+      <main className="min-h-screen bg-zinc-950 text-zinc-100 px-6 py-12 max-w-5xl mx-auto">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(domainSchema) }} />
+        <Link href="/" className="inline-flex items-center gap-2 text-xs font-medium text-blue-400 hover:text-blue-300 mb-6">
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Interactive Map Radar
+        </Link>
+        <h1 className="text-3xl font-bold tracking-tight mb-3">{domainInfo.label} Openings in {cityLabel}</h1>
+        <p className="text-zinc-400 text-sm mb-8">
+          Explore live {domainInfo.label} roles across {cityLabel} business districts and IT corridors with exact office coordinates and INR LPA salary benchmarks.
+        </p>
+        <Link
+          href={`/?city=${encodeURIComponent(cityLabel)}&domain=${encodeURIComponent(domainInfo.value)}`}
+          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition"
+        >
+          Open {domainInfo.label} Radar for {cityLabel} <ArrowRight className="h-4 w-4" />
+        </Link>
+      </main>
+    );
+  }
+
   const config = getCorridorConfig(city, corridor);
 
   if (!config) {

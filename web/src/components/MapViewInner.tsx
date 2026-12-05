@@ -6,7 +6,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Job } from '../types/job';
 import { getCleanLogoUrl } from '../lib/filterUtils';
-import { ExternalLink, ChevronRight, Navigation, Compass } from 'lucide-react';
+import { ExternalLink, ChevronRight, Navigation, Compass, Sun, Moon } from 'lucide-react';
 import { useSuperclusterWorker } from '../hooks/useSuperclusterWorker';
 import { trackEvent } from '../lib/analytics';
 
@@ -85,7 +85,7 @@ export const getCompanyColor = (name: string): string => {
 };
 
 // ─── Create Leaflet DivIcon for a cluster ────────────────────────────────────
-const createClusterIcon = (cluster: CompanyCluster, isActive: boolean) => {
+const createClusterIcon = (cluster: CompanyCluster, isActive: boolean, isHovered = false) => {
   const count   = cluster.jobs.length;
   const size    = isActive ? 44 : 34;
   const initial = cluster.company.charAt(0).toUpperCase();
@@ -133,12 +133,24 @@ const createClusterIcon = (cluster: CompanyCluster, isActive: boolean) => {
         ">${count > 99 ? '99+' : count}</div>`
     : '';
 
+  const pulseHtml = isHovered
+    ? `<div class="animate-ping" style="
+          position:absolute;
+          inset:-5px;
+          border-radius:50%;
+          background:${borderColor};
+          opacity:0.5;
+          pointer-events:none;
+        "></div>`
+    : '';
+
   const html = `
     <div style="
       position:relative;
       width:${size}px;
       height:${size}px;
     ">
+      ${pulseHtml}
       <div style="
         width:${size}px;
         height:${size}px;
@@ -502,18 +514,21 @@ function SuperclusterRenderer({
         const companyCluster = companyClusterMap.get(pointId);
         if (!companyCluster) return null;
 
-        const isActive =
-          (selectedJob && companyCluster.jobs.some((j) => String(j.id) === String(selectedJob.id))) ||
+        const isHovered =
           (hoveredJob && companyCluster.jobs.some((j) => String(j.id) === String(hoveredJob.id))) ||
           false;
+        const isActive =
+          (selectedJob && companyCluster.jobs.some((j) => String(j.id) === String(selectedJob.id))) ||
+          isHovered;
 
-        const icon = createClusterIcon(companyCluster, isActive);
+        const icon = createClusterIcon(companyCluster, isActive, isHovered);
 
         return (
           <Marker
             key={`company-${companyCluster.key}`}
             position={[lat, lng]}
             icon={icon}
+            zIndexOffset={isHovered ? 1000 : isActive ? 500 : 0}
             eventHandlers={{
               click: () => {
                 trackEvent('map_pin_select', {
@@ -601,6 +616,7 @@ export const MapViewInner: React.FC<MapViewInnerProps> = ({
 
   // Used for the count badge overlay only
   const validJobs = jobs.filter((j) => j.lat && j.lon);
+  const [tileTheme, setTileTheme] = useState<'dark' | 'light'>('dark');
 
   return (
     <div className="relative h-full w-full overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 select-none">
@@ -611,13 +627,22 @@ export const MapViewInner: React.FC<MapViewInnerProps> = ({
         scrollWheelZoom={true}
         preferCanvas={true}
         className="h-full w-full"
-        style={{ minHeight: '100%', height: '100%', width: '100%', background: '#e5e7eb' }}
+        style={{ minHeight: '100%', height: '100%', width: '100%', background: tileTheme === 'dark' ? '#111827' : '#e5e7eb' }}
       >
         <ZoomControl position="bottomright" />
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          subdomains={['a', 'b', 'c']}
+          key={tileTheme}
+          attribution={
+            tileTheme === 'dark'
+              ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+              : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          }
+          url={
+            tileTheme === 'dark'
+              ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+              : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+          }
+          subdomains={tileTheme === 'dark' ? ['a', 'b', 'c', 'd'] : ['a', 'b', 'c']}
           keepBuffer={4}
           updateWhenIdle={true}
           updateWhenZooming={false}
@@ -638,6 +663,27 @@ export const MapViewInner: React.FC<MapViewInnerProps> = ({
           onSelectJob={onSelectJob}
         />
       </MapContainer>
+
+      {/* Dark / Light Map tile toggle */}
+      <button
+        type="button"
+        onClick={() => setTileTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        title={tileTheme === 'dark' ? 'Switch to Light Map' : 'Switch to Dark Map'}
+        aria-label={tileTheme === 'dark' ? 'Switch to Light Map' : 'Switch to Dark Map'}
+        className="absolute top-3 right-3 z-10 flex items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-md backdrop-blur-md transition-colors hover:bg-white dark:border-zinc-700/80 dark:bg-zinc-900/90 dark:text-zinc-200 dark:hover:bg-zinc-900"
+      >
+        {tileTheme === 'dark' ? (
+          <>
+            <Sun className="h-3.5 w-3.5 text-amber-500" />
+            <span>Light Map</span>
+          </>
+        ) : (
+          <>
+            <Moon className="h-3.5 w-3.5 text-blue-500" />
+            <span>Dark Map</span>
+          </>
+        )}
+      </button>
 
       {/* Cluster count badge overlay (visible on tablet/desktop) */}
       <div className="hidden sm:block absolute bottom-5 left-4 z-10 mb-1 rounded-lg border border-zinc-200/80 bg-white/90 px-3 py-1.5 shadow-md backdrop-blur-md text-xs font-semibold text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:text-zinc-300">

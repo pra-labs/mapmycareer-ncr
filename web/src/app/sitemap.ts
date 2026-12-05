@@ -15,12 +15,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
   try {
     // Unique Cities via db helper
     const cities = getAllCitySlugs();
+    const domains = ['tech', 'sales', 'marketing', 'finance'];
     cities.forEach((citySlug) => {
       entries.push({
         url: `${baseUrl}/jobs/${citySlug}`,
         lastModified: new Date(),
         changeFrequency: 'daily',
         priority: 0.8,
+      });
+
+      domains.forEach((domainSlug) => {
+        entries.push({
+          url: `${baseUrl}/jobs/${citySlug}/${domainSlug}`,
+          lastModified: new Date(),
+          changeFrequency: 'daily',
+          priority: 0.85,
+        });
       });
     });
 

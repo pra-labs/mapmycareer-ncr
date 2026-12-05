@@ -22,7 +22,7 @@ export const CorridorFaqSection: React.FC = () => {
               id="corridor-insights-heading"
               className="text-sm font-bold tracking-tight text-zinc-900 dark:text-white sm:text-base"
             >
-              Corridor Insights & Tech Career FAQ
+              Corridor Insights & Career FAQ
             </h2>
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Verified salary benchmarks, corridor comparisons & location intelligence
@@ -127,21 +127,41 @@ export const CorridorFaqSection: React.FC = () => {
             <div className="space-y-1.5">
               <details className="group rounded-lg border border-zinc-200 bg-zinc-50/50 p-2.5 open:bg-white dark:border-zinc-800 dark:bg-zinc-800/40 dark:open:bg-zinc-900">
                 <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-zinc-800 group-open:text-blue-600 dark:text-zinc-200 dark:group-open:text-blue-400">
-                  <span>Which NCR hub has the highest concentration of Frontend & React openings?</span>
+                  <span>How does Tech compensation compare across DLF Cyber City, ORR Bengaluru, and HITEC City?</span>
                   <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
                 </summary>
                 <p className="mt-2 pl-1 leading-relaxed text-zinc-600 dark:text-zinc-400">
-                  <Link href="/jobs/gurugram/dlf-cyber-city" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">DLF Cyber City</Link> and Udyog Vihar Phase 1-4 host the densest cluster of modern React, Next.js, and TypeScript roles in North India, driven by engineering teams at Zomato, MakeMyTrip, Blinkit, and Microsoft IDC. Compare with Bengaluru&apos;s <Link href="/jobs/bengaluru/outer-ring-road" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">Outer Ring Road</Link> for scale.
+                  <Link href="/jobs/gurugram/dlf-cyber-city" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">DLF Cyber City</Link> and <Link href="/jobs/bengaluru/outer-ring-road" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">Outer Ring Road</Link> lead for senior engineering and AI/ML pay (₹42–80 LPA for 7–11 YOE), with ORR weighting more toward ESOPs/RSUs and Cyber City offering higher liquid cash via GCCs. HITEC City (Hyderabad) trails by ~8–12% on base but delivers stronger net savings due to lower housing costs.
                 </p>
               </details>
 
               <details className="group rounded-lg border border-zinc-200 bg-zinc-50/50 p-2.5 open:bg-white dark:border-zinc-800 dark:bg-zinc-800/40 dark:open:bg-zinc-900">
                 <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-zinc-800 group-open:text-blue-600 dark:text-zinc-200 dark:group-open:text-blue-400">
-                  <span>Are remote and hybrid options still prevalent in Indian tech hubs?</span>
+                  <span>How do BKC Mumbai and DLF Cyber City Gurugram compare for Finance &amp; Consulting pay?</span>
                   <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
                 </summary>
                 <p className="mt-2 pl-1 leading-relaxed text-zinc-600 dark:text-zinc-400">
-                  Over 64% of indexed openings operate under a structured hybrid model (2-3 in-office days per week), with fully remote opportunities primarily offered by US/EU based early-stage software companies.
+                  <Link href="/jobs/mumbai/bkc" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">BKC Mumbai</Link> commands a 10–18% premium for Investment Banking, Private Equity, and institutional Asset Management roles, alongside larger year-end performance bonuses. <Link href="/jobs/gurugram/dlf-cyber-city" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">DLF Cyber City</Link> matches BKC on Big 4 Advisory, Management Consulting (MBB), and Fintech Strategy base pay while offering lower residential rent overhead.
+                </p>
+              </details>
+
+              <details className="group rounded-lg border border-zinc-200 bg-zinc-50/50 p-2.5 open:bg-white dark:border-zinc-800 dark:bg-zinc-800/40 dark:open:bg-zinc-900">
+                <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-zinc-800 group-open:text-blue-600 dark:text-zinc-200 dark:group-open:text-blue-400">
+                  <span>What are typical Sales Base + OTE structures in Indian B2B &amp; Enterprise corridors?</span>
+                  <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="mt-2 pl-1 leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  Enterprise SaaS Account Executives and Sales Directors in Gurugram (Cyber City / Golf Course Road) and Bengaluru (Indiranagar / ORR) typically follow a 50:50 or 60:40 Base-to-Variable split, with On-Target Earnings (OTE) ranging from ₹24–40 LPA (Mid-Market) to ₹60 LPA–₹1.1 Cr+ (Enterprise). Inside Sales and SDR roles usually carry a 70:30 split with quarterly accelerators.
+                </p>
+              </details>
+
+              <details className="group rounded-lg border border-zinc-200 bg-zinc-50/50 p-2.5 open:bg-white dark:border-zinc-800 dark:bg-zinc-800/40 dark:open:bg-zinc-900">
+                <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-zinc-800 group-open:text-blue-600 dark:text-zinc-200 dark:group-open:text-blue-400">
+                  <span>Which corridors are the top hubs for Growth &amp; Performance Marketing roles?</span>
+                  <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="mt-2 pl-1 leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  Bengaluru (Koramangala / HSR Layout) and Gurugram (Udyog Vihar / Cyber Hub) dominate D2C, Consumer Internet, and PLG SaaS Growth Marketing, while Mumbai (Lower Parel / Andheri) leads in Brand, Media, and BFSI Performance Marketing. Over 64% of indexed openings across all four functions operate on a 2–3 day/week hybrid schedule.
                 </p>
               </details>
             </div>

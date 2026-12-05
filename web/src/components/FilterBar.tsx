@@ -5,12 +5,20 @@ import { lookupPincode, PincodeInfo } from '../lib/pincodeService';
 import { trackEvent } from '../lib/analytics';
 import { normalizeHubName } from '../lib/filterUtils';
 
+export type SortOption = 'relevance' | 'salary' | 'newest';
+
+const formatCompactCount = (count: number): string =>
+  count >= 1000 ? `${(count / 1000).toFixed(1)}k` : String(count);
+
 interface FilterBarProps {
   filters: FilterState;
   onFilterChange: (newFilters: FilterState) => void;
   cities: string[];
   hubs: string[];
   cityHubMap?: Record<string, string[]>;
+  domainCounts?: Record<string, number>;
+  sortBy?: SortOption;
+  onSortChange?: (sort: SortOption) => void;
   onReset: () => void;
 }
 
@@ -20,6 +28,9 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   cities,
   hubs,
   cityHubMap,
+  domainCounts,
+  sortBy = 'relevance',
+  onSortChange,
   onReset,
 }) => {
   const [localSearch, setLocalSearch] = React.useState(filters.searchQuery);
@@ -508,6 +519,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           </span>
           {domainOptions.map((dom) => {
             const active = (filters.selectedDomain || 'All') === dom.value;
+            const count = domainCounts?.[dom.value];
             return (
               <button
                 key={dom.value}
@@ -519,6 +531,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 }`}
               >
                 {dom.label}
+                {count !== undefined ? ` (${formatCompactCount(count)})` : ''}
               </button>
             );
           })}
@@ -670,6 +683,18 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               </div>
             );
           })()}
+
+          {/* Compact Sort Select */}
+          <select
+            aria-label="Sort jobs"
+            value={sortBy}
+            onChange={(e) => onSortChange?.(e.target.value as SortOption)}
+            className="rounded-md border border-zinc-200 bg-zinc-100 px-2.5 py-1.5 min-h-[36px] text-xs font-medium text-zinc-700 outline-none transition hover:bg-zinc-200 focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+          >
+            <option value="relevance">Relevance</option>
+            <option value="salary">Highest Salary</option>
+            <option value="newest">Newest</option>
+          </select>
         </div>
       </div>
     </div>

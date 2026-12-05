@@ -6,7 +6,7 @@ import { filterJobs, extractUniqueValues } from '../lib/filterUtils';
 import { scoreJobMatch } from '../lib/resumeMatcher';
 import { trackEvent } from '../lib/analytics';
 import { Header } from '../components/Header';
-import { FilterBar } from '../components/FilterBar';
+import { FilterBar, SortOption } from '../components/FilterBar';
 import { JobCard } from '../components/JobCard';
 import { MapView } from '../components/MapView';
 import { JobDetailsModal } from '../components/JobDetailsModal';
@@ -30,6 +30,8 @@ export default function Home() {
   const [modalJob, setModalJob] = useState<Job | null>(null);
   const [resetViewSignal, setResetViewSignal] = useState(0);
   const [mobileTab, setMobileTab] = useState<'list' | 'map'>('list');
+  const [leftTab, setLeftTab] = useState<'jobs' | 'insights'>('jobs');
+  const [sortBy, setSortBy] = useState<SortOption>('newest');
 
   // Resizable Split Pane State
   const [feedWidthPercent, setFeedWidthPercent] = useState<number>(42);
@@ -74,6 +76,7 @@ export default function Home() {
 
   const [filters, setFilters] = useState<FilterState>({
     searchQuery: '',
+    selectedDomain: 'All',
     selectedCity: 'All Cities',
     selectedHub: 'All Hubs',
     experienceLevels: [],
@@ -83,6 +86,54 @@ export default function Home() {
     noticePeriod: 'Any',
     showSavedOnly: false,
   });
+
+  // Initialize active filters (city, domain, mode) from URL query params on mount
+  const hasInitializedUrlRef = React.useRef(false);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const cityParam = params.get('city');
+    const domainParam = params.get('domain');
+    const modeParam = params.get('mode');
+
+    if (cityParam || domainParam || modeParam) {
+      setFilters((prev) => ({
+        ...prev,
+        ...(cityParam ? { selectedCity: cityParam } : {}),
+        ...(domainParam ? { selectedDomain: domainParam } : {}),
+        ...(modeParam ? { workplaceModels: modeParam.split(',').filter(Boolean) } : {}),
+      }));
+    }
+    hasInitializedUrlRef.current = true;
+  }, []);
+
+  // Sync active filters (city, domain, mode) to URL query params
+  useEffect(() => {
+    if (!hasInitializedUrlRef.current || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+
+    if (filters.selectedCity && filters.selectedCity !== 'All Cities') {
+      params.set('city', filters.selectedCity);
+    } else {
+      params.delete('city');
+    }
+
+    if (filters.selectedDomain && filters.selectedDomain !== 'All') {
+      params.set('domain', filters.selectedDomain);
+    } else {
+      params.delete('domain');
+    }
+
+    if (filters.workplaceModels.length > 0) {
+      params.set('mode', filters.workplaceModels.join(','));
+    } else {
+      params.delete('mode');
+    }
+
+    const qs = params.toString();
+    const newUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, '', newUrl);
+  }, [filters.selectedCity, filters.selectedDomain, filters.workplaceModels]);
 
   // Track filter changes debounced 600ms
   const isFirstFilterRender = React.useRef(true);
@@ -164,6 +215,15 @@ export default function Home() {
     return map;
   }, [allJobs, activeResumeProfile]);
 
+  const domainCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: allJobs.length };
+    allJobs.forEach((job) => {
+      const domain = job.domain || 'Other';
+      counts[domain] = (counts[domain] || 0) + 1;
+    });
+    return counts;
+  }, [allJobs]);
+
   const filteredJobs = useMemo(() => {
     let result = filterJobs(allJobs, deferredFilters, savedJobIds);
 
@@ -184,10 +244,12 @@ export default function Home() {
           const matchedCountB = matchB?.matchedSkills.length || 0;
           return matchedCountB - matchedCountA;
         });
+    } else if (sortBy === 'salary') {
+      result = [...result].sort((a, b) => (b.salary_max_lpa || 0) - (a.salary_max_lpa || 0));
     }
 
     return result;
-  }, [allJobs, deferredFilters, savedJobIds, activeResumeProfile, jobMatchMap, matchThreshold]);
+  }, [allJobs, deferredFilters, savedJobIds, activeResumeProfile, jobMatchMap, matchThreshold, sortBy]);
 
   const [displayLimit, setDisplayLimit] = useState<number>(40);
 
@@ -212,6 +274,7 @@ export default function Home() {
   const handleResetFilters = () => {
     setFilters({
       searchQuery: '',
+      selectedDomain: 'All',
       selectedCity: 'All Cities',
       selectedHub: 'All Hubs',
       experienceLevels: [],
@@ -363,6 +426,9 @@ export default function Home() {
             cities={cities}
             hubs={hubs}
             cityHubMap={cityHubMap}
+            domainCounts={domainCounts}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
             onReset={handleResetFilters}
           />
         </div>
@@ -372,7 +438,7 @@ export default function Home() {
           ref={splitContainerRef}
           className="relative flex flex-1 flex-col lg:flex-row gap-0 overflow-hidden rounded-xl"
         >
-          {/* Left: Job Cards Feed (Independent Scroll) */}
+          {/* Left: Job Cards Feed & Corridor Insights (Independent Scroll) */}
           <div
             onScroll={handleScrollFeed}
             style={{ width: typeof window !== 'undefined' && window.innerWidth >= 1024 ? `${feedWidthPercent}%` : '100%' }}
@@ -380,7 +446,37 @@ export default function Home() {
               mobileTab === 'list' ? 'flex' : 'hidden lg:flex'
             }`}
           >
-            {filteredJobs.length === 0 ? (
+            {/* Left-Pane Tab Switcher */}
+            <div className="sticky top-0 z-10 mb-2.5 flex items-center gap-1 rounded-xl border border-zinc-200/80 bg-white/95 p-1 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95">
+              <button
+                type="button"
+                onClick={() => setLeftTab('jobs')}
+                className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  leftTab === 'jobs'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800'
+                }`}
+              >
+                Jobs ({filteredJobs.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setLeftTab('insights')}
+                className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  leftTab === 'insights'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800'
+                }`}
+              >
+                Corridor Insights & FAQ
+              </button>
+            </div>
+
+            {leftTab === 'insights' ? (
+              <div className="pb-28 lg:pb-6">
+                <CorridorFaqSection />
+              </div>
+            ) : filteredJobs.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center dark:border-zinc-800 dark:bg-zinc-900/50">
                 <AlertCircle className="h-8 w-8 text-zinc-400" />
                 <h3 className="mt-2 text-sm font-bold text-zinc-800 dark:text-white">
@@ -463,7 +559,6 @@ export default function Home() {
                     </div>
                   </div>
                 )}
-                <CorridorFaqSection />
               </div>
             )}
           </div>

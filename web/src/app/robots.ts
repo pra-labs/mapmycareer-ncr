@@ -13,12 +13,14 @@ export default function robots(): MetadataRoute.Robots {
     'Perplexity-User',
     'Googlebot',
     'Google-Extended',
+    'Applebot-Extended',
   ];
 
   return {
     rules: allowedBots.map((userAgent) => ({
       userAgent,
       allow: '/',
+      disallow: ['/api/job-assistant', '/api/talent-alerts', '/api/resume-parse'],
     })),
     sitemap: 'https://www.mapmycareer.online/sitemap.xml',
   };
