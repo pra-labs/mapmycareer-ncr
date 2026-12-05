@@ -626,23 +626,17 @@ export const MapViewInner: React.FC<MapViewInnerProps> = ({
         zoomControl={false}
         scrollWheelZoom={true}
         preferCanvas={true}
-        className="h-full w-full"
+        className={`h-full w-full ${tileTheme === 'dark' ? 'dark-map-tiles' : ''}`}
         style={{ minHeight: '100%', height: '100%', width: '100%', background: tileTheme === 'dark' ? '#111827' : '#e5e7eb' }}
       >
+        {tileTheme === 'dark' && (
+          <style>{`.dark-map-tiles .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }`}</style>
+        )}
         <ZoomControl position="bottomright" />
         <TileLayer
-          key={tileTheme}
-          attribution={
-            tileTheme === 'dark'
-              ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-              : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          }
-          url={
-            tileTheme === 'dark'
-              ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-              : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-          }
-          subdomains={tileTheme === 'dark' ? ['a', 'b', 'c', 'd'] : ['a', 'b', 'c']}
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          subdomains={['a', 'b', 'c']}
           keepBuffer={4}
           updateWhenIdle={true}
           updateWhenZooming={false}
