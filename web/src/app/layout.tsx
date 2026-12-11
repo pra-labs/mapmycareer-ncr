@@ -262,8 +262,7 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         {children}
         <Script
-          src="/pulse.js"
-          data-host-url="https://mapmycareer.online"
+          src="https://analytics.pralabs.dev/script.js"
           data-website-id="60d1d5cb-713d-45c9-bb85-b174795c99cd"
           strategy="afterInteractive"
         />
