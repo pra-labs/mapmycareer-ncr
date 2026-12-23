@@ -5,6 +5,7 @@ import { Job, FilterState, CandidateProfile, JobMatchResult } from '../types/job
 import { filterJobs, extractUniqueValues } from '../lib/filterUtils';
 import { scoreJobMatch } from '../lib/resumeMatcher';
 import { trackEvent } from '../lib/analytics';
+import { readStorage, writeStorage } from '../lib/safeStorage';
 import { SiteFooter } from '../components/SiteFooter';
 import { Header } from '../components/Header';
 import { FilterBar, SortOption } from '../components/FilterBar';
@@ -162,7 +163,7 @@ export default function Home() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('savedJobs');
+      const saved = readStorage('savedJobs');
       if (saved) {
         setSavedJobIds(new Set(JSON.parse(saved)));
       }
@@ -179,7 +180,7 @@ export default function Home() {
       } else {
         next.add(jobId);
       }
-      localStorage.setItem('savedJobs', JSON.stringify(Array.from(next)));
+      writeStorage('savedJobs', JSON.stringify(Array.from(next)));
       return next;
     });
   };

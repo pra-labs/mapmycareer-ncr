@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { validateEmailSyntax } from '@/lib/emailValidator';
 import { insertTalentAlert } from '@/lib/talentAlertsDb';
+import { checkRateLimit } from '@/lib/kvCache';
+import { extractClientIp } from '@/lib/jobAssistant';
 
 const VALID_NOTICE_PERIODS = new Set([
   'Immediate',
@@ -11,6 +13,20 @@ const VALID_NOTICE_PERIODS = new Set([
 
 export async function POST(req: NextRequest) {
   try {
+    // 0. Guardrail: Per-IP rate limit (5 sign-ups/min)
+    const rateLimit = await checkRateLimit(`talent-alerts:${extractClientIp(req)}`, 5, 60);
+    if (!rateLimit.success) {
+      return NextResponse.json(
+        { error: 'Rate limit exceeded. Maximum 5 sign-up attempts per minute.' },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(Math.ceil((rateLimit.reset - Date.now()) / 1000)),
+          },
+        }
+      );
+    }
+
     // 1. Guardrail: Request size limit (max 8KB)
     const contentLength = req.headers.get('content-length');
     if (contentLength && parseInt(contentLength, 10) > 8192) {

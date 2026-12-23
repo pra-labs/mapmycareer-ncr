@@ -129,4 +129,18 @@ describe('Talent Alerts API Route (POST /api/talent-alerts)', () => {
     expect(row.consent_given).toBe(1);
     expect(row.consent_version).toBe('v1.0');
   });
+
+  it('rate limits per x-real-ip, ignoring a rotating x-forwarded-for', async () => {
+    const send = (i: number) =>
+      POST(new NextRequest('http://localhost:3000/api/talent-alerts', {
+        method: 'POST',
+        headers: { 'x-real-ip': '198.51.100.77', 'x-forwarded-for': `203.0.113.${i}` },
+        body: '{}',
+      }));
+
+    for (let i = 0; i < 5; i++) expect((await send(i)).status).toBe(400);
+    const blocked = await send(5);
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers.get('Retry-After'))).toBeGreaterThan(0);
+  });
 });

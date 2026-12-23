@@ -192,7 +192,7 @@ export const TalentAlertsModal: React.FC<TalentAlertsModalProps> = ({
                 DPDP Consent Logged (Version v1.0)
               </p>
               <p className="mt-1 text-[10px] opacity-90">
-                Your opt-in record has been timestamped and encrypted in our isolated data store. You can request deletion anytime.
+                Your opt-in record has been timestamped and saved in our isolated data store. You can request deletion anytime.
               </p>
             </div>
             <div className="pt-2 flex justify-center gap-2">

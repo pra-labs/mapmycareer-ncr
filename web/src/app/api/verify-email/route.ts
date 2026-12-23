@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import dns from 'dns/promises';
 import { evaluateEmailClientSide } from '@/lib/emailValidator';
 import { getCachedMxRecord, setCachedMxRecord, checkRateLimit } from '@/lib/kvCache';
+import { extractClientIp } from '@/lib/jobAssistant';
 
 const BLOCKED_DOMAINS = new Set(['localhost', '127.0.0.1', '0.0.0.0', '169.254.169.254', '::1']);
 
 export async function POST(req: NextRequest) {
   try {
     // 1. Edge Rate Limiting (30 requests/min per IP)
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'anonymous';
+    const ip = extractClientIp(req);
     const rateLimit = await checkRateLimit(ip, 30, 60);
 
     if (!rateLimit.success) {

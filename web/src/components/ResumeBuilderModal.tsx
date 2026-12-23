@@ -22,6 +22,7 @@ import { parseMarkdownToResumeData, sanitizeResumeData } from '../lib/markdownRe
 import { renderMarkdownToResumeHtml } from '../lib/markdownResumeRenderer';
 import { exportResumePdf } from '../lib/pdfExporter';
 import { trackEvent } from '../lib/analytics';
+import { readStorage, writeStorage } from '../lib/safeStorage';
 import {
   X,
   FileCode2,
@@ -223,13 +224,13 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = readStorage(STORAGE_KEY);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
         const sanitized = sanitizeResumeData(parsed);
         setResumeData(sanitized);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
+        writeStorage(STORAGE_KEY, JSON.stringify(sanitized));
         return;
       } catch {
         // Fallback to template defaults
@@ -277,7 +278,7 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
 
     setResumeData(defaultData);
     setMarkdownSource(generateMarkdownSource(defaultData));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+    writeStorage(STORAGE_KEY, JSON.stringify(defaultData));
   };
 
   // Save to LocalStorage whenever resumeData updates
@@ -286,7 +287,7 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
       if (!prev) return prev;
       const updated = sanitizeResumeData(updater(prev));
       if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+        writeStorage(STORAGE_KEY, JSON.stringify(updated));
       }
       return updated;
     });
@@ -316,7 +317,7 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
         const parsed = sanitizeResumeData(parseMarkdownToResumeData(markdownSource));
         setResumeData(parsed);
         if (typeof window !== 'undefined') {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          writeStorage(STORAGE_KEY, JSON.stringify(parsed));
         }
       } catch (e) {
         console.warn('Sync markdown to form error:', e);
@@ -331,7 +332,7 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
       const updated = sanitizeResumeData(parseMarkdownToResumeData(newMd));
       setResumeData(updated);
       if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+        writeStorage(STORAGE_KEY, JSON.stringify(updated));
       }
     } catch (e) {
       console.warn('Markdown parse error:', e);
@@ -426,7 +427,7 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
       setResumeData(emptyData);
       setMarkdownSource('');
       if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(emptyData));
+        writeStorage(STORAGE_KEY, JSON.stringify(emptyData));
       }
     }
   };

@@ -39,12 +39,12 @@ describe('Job Assistant - Guardrails & Utilities', () => {
       expect(ip).toBe('203.0.113.195');
     });
 
-    it('falls back to first entry in x-forwarded-for if x-real-ip is missing', () => {
+    it('falls back to the last (proxy-appended) entry in x-forwarded-for if x-real-ip is missing', () => {
       const headers = new Headers({
         'x-forwarded-for': '198.51.100.42, 10.0.0.1',
       });
       const ip = extractClientIp({ headers });
-      expect(ip).toBe('198.51.100.42');
+      expect(ip).toBe('10.0.0.1');
     });
 
     it('defaults to 127.0.0.1 if no IP headers are present', () => {

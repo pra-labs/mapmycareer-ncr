@@ -125,7 +125,8 @@ export function getTrackedIpCount(): number {
 
 /**
  * Extracts client IP prioritizing X-Real-IP (from Caddy reverse proxy)
- * then X-Forwarded-For, defaulting to 127.0.0.1.
+ * then the last X-Forwarded-For entry (the one our proxy appended; earlier ones are
+ * client-supplied), defaulting to 127.0.0.1.
  */
 export function extractClientIp(req: Request | { headers: Headers }): string {
   const xRealIp = req.headers.get('x-real-ip');
@@ -135,8 +136,8 @@ export function extractClientIp(req: Request | { headers: Headers }): string {
 
   const xForwardedFor = req.headers.get('x-forwarded-for');
   if (xForwardedFor && xForwardedFor.trim()) {
-    const firstIp = xForwardedFor.split(',')[0].trim();
-    if (firstIp) return firstIp;
+    const lastIp = xForwardedFor.split(',').pop()?.trim();
+    if (lastIp) return lastIp;
   }
 
   return '127.0.0.1';
