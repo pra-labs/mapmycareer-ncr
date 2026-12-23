@@ -56,7 +56,10 @@ jobs:
         uses: easingthemes/ssh-deploy@v5.0.3
         with:
           SSH_PRIVATE_KEY: ${{ secrets.OCI_SSH_KEY }}
-          ARGS: "-rlgoDzvc -i --delete"
+          # talent_alerts.db* holds job-alert signups and exists only on the server. The exclude stops
+          # --delete removing it and stops any build copy overwriting it. No quotes around the pattern:
+          # the action splits ARGS on spaces and runs rsync without a shell.
+          ARGS: "-rlgoDzvc -i --delete --exclude=talent_alerts.db*"
           SOURCE: "web/.next/standalone/"
           REMOTE_HOST: ${{ secrets.OCI_HOST }}
           REMOTE_USER: ${{ secrets.OCI_USER || 'ubuntu' }}
