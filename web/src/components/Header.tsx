@@ -55,11 +55,11 @@ export const Header: React.FC<HeaderProps> = ({
             <h1 className="text-sm sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-white">
               MapMyCareer <span className="text-blue-600 dark:text-blue-400">India</span>
             </h1>
-            <span className="hidden rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-600 ring-1 ring-inset ring-blue-600/20 dark:bg-blue-950/50 dark:text-blue-400 sm:inline-block">
+            <span className="hidden rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-600 ring-1 ring-inset ring-blue-600/20 dark:bg-blue-950/50 dark:text-blue-400 xl:inline-block">
               Radar v2.0
             </span>
           </div>
-          <p className="hidden text-xs text-zinc-500 dark:text-zinc-400 sm:block">
+          <p className="hidden text-xs text-zinc-500 dark:text-zinc-400 xl:block">
             Interactive Geo-Spatial Career & Job Radar
           </p>
         </div>
@@ -75,7 +75,7 @@ export const Header: React.FC<HeaderProps> = ({
             title="Join voluntary talent radar to get alerted on high-signal matching drops"
           >
             <BellRing className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-            <span className="hidden sm:inline">Join Hiring Radar</span>
+            <span className="hidden xl:inline">Join Hiring Radar</span>
           </button>
         )}
 
@@ -90,20 +90,20 @@ export const Header: React.FC<HeaderProps> = ({
           title="Upload or paste resume to find and rank matching jobs"
         >
           <Target className={`h-3.5 w-3.5 ${hasActiveResumeMatch ? 'text-white' : 'text-indigo-600 dark:text-indigo-400'}`} />
-          <span className="hidden sm:inline">{hasActiveResumeMatch ? 'Resume Match Active' : 'Match Resume'}</span>
-          <span className="sm:hidden">{hasActiveResumeMatch ? 'Matched' : 'Match'}</span>
+          <span className="hidden xl:inline">{hasActiveResumeMatch ? 'Resume Match Active' : 'Match Resume'}</span>
+          <span className="xl:hidden">{hasActiveResumeMatch ? 'Matched' : 'Match'}</span>
         </button>
 
         {/* AI Resume Bullet Optimizer Quick Trigger */}
         {onOpenAtsBulletOptimizer && (
           <button
             onClick={onOpenAtsBulletOptimizer}
-            className="hidden md:flex items-center gap-1.5 rounded-lg border border-violet-200/80 bg-violet-50/70 px-2.5 py-1.5 min-h-[36px] text-xs font-semibold text-violet-700 shadow-sm transition hover:bg-violet-100 dark:border-violet-900/60 dark:bg-violet-950/40 dark:text-violet-300 dark:hover:bg-violet-900/50"
+            className="hidden lg:flex items-center gap-1.5 rounded-lg border border-violet-200/80 bg-violet-50/70 px-2.5 py-1.5 min-h-[36px] text-xs font-semibold text-violet-700 shadow-sm transition hover:bg-violet-100 dark:border-violet-900/60 dark:bg-violet-950/40 dark:text-violet-300 dark:hover:bg-violet-900/50"
             title="Optimize resume bullet points in real-time with Edge AI"
           >
             <Sparkles className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
-            <span className="hidden lg:inline">AI Bullet Optimizer</span>
-            <span className="lg:hidden">AI Bullets</span>
+            <span className="hidden xl:inline">AI Bullet Optimizer</span>
+            <span className="xl:hidden">AI Bullets</span>
           </button>
         )}
 
@@ -116,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50/80 px-2.5 max-sm:px-2 py-1.5 min-h-[36px] text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             <Zap className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-            <span className="hidden sm:inline">Tools & Insights</span>
+            <span className="hidden md:inline">Tools & Insights</span>
             <span className="text-[10px] text-zinc-400">▾</span>
           </button>
 
@@ -261,8 +261,8 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </div>
 
-        {/* Social Profile Links (tablet/desktop; phones use the Tools menu) */}
-        <div className="flex items-center gap-0.5 border-r border-zinc-200 pr-1 sm:gap-1 sm:pr-2 dark:border-zinc-800 hidden sm:flex">
+        {/* Social Profile Links (wide screens; narrower ones use the Tools menu) */}
+        <div className="flex items-center gap-0.5 border-r border-zinc-200 pr-1 sm:gap-1 sm:pr-2 dark:border-zinc-800 hidden lg:flex">
           <a
             href="https://github.com/pra-labs"
             target="_blank"
@@ -290,13 +290,13 @@ export const Header: React.FC<HeaderProps> = ({
           </a>
         </div>
 
-        {/* Compact Job Counter Badge (phones show the count in the view switcher instead) */}
+        {/* Compact Job Counter Badge (phones show the count in the view switcher instead; short form below xl) */}
         <div className="hidden sm:flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
           <Layers className="h-3.5 w-3.5 text-blue-500" />
-          <span className="hidden md:inline">
+          <span className="hidden xl:inline">
             <strong className="text-zinc-900 dark:text-white">{filteredCount}</strong> of {totalJobs} jobs
           </span>
-          <span className="md:hidden">
+          <span className="xl:hidden">
             <strong className="text-zinc-900 dark:text-white">{filteredCount}</strong>
           </span>
         </div>
