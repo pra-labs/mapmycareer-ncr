@@ -113,6 +113,16 @@ export default function PrivacyPage() {
             sent. Clearing site data in your browser removes these.
           </p>
         </Section>
+
+        <Section title="Contact and deletion requests">
+          <p>
+            For privacy questions, or to ask us to delete your job alert sign-up, email{' '}
+            <a href="mailto:contact@pralabs.dev" className="font-semibold text-blue-600 underline dark:text-blue-400">
+              contact@pralabs.dev
+            </a>
+            .
+          </p>
+        </Section>
       </main>
       <SiteFooter />
     </div>
