@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getAllCitySlugs, getAllCityCorridorPairs } from '@/lib/db';
+import { getAllCitySlugs, getAllCityCorridorPairs, getCityDomainSlugs } from '@/lib/db';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://www.mapmycareer.online';
@@ -15,7 +15,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   try {
     // Unique Cities via db helper
     const cities = getAllCitySlugs();
-    const domains = ['tech', 'sales', 'marketing', 'finance'];
     cities.forEach((citySlug) => {
       entries.push({
         url: `${baseUrl}/jobs/${citySlug}`,
@@ -24,7 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.8,
       });
 
-      domains.forEach((domainSlug) => {
+      getCityDomainSlugs(citySlug).forEach((domainSlug) => {
         entries.push({
           url: `${baseUrl}/jobs/${citySlug}/${domainSlug}`,
           lastModified: new Date(),

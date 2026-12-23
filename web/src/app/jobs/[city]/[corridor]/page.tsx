@@ -17,22 +17,18 @@ import {
 import {
   getCorridorConfig,
 } from '@/lib/corridors';
-import { getJobsByCityAndCorridor, getAllCityCorridorPairs } from '@/lib/db';
+import { getJobsByCityAndCorridor, getAllCityCorridorPairs, getAllCitySlugs, getCityDomainSlugs, getJobsByCityAndDomain, JOB_DOMAINS } from '@/lib/db';
 import { CorridorMiniMap } from '@/components/CorridorMiniMap';
-
-const DOMAIN_SLUG_MAP: Record<string, { label: string; value: string }> = {
-  tech: { label: 'Engineering & Tech', value: 'Engineering & Tech' },
-  sales: { label: 'Sales', value: 'Sales' },
-  marketing: { label: 'Marketing', value: 'Marketing' },
-  finance: { label: 'Finance', value: 'Finance' },
-};
 
 interface CorridorPageProps {
   params: Promise<{ city: string; corridor: string }>;
 }
 
 export async function generateStaticParams() {
-  const pairs = getAllCityCorridorPairs();
+  const categories = getAllCitySlugs().flatMap((city) =>
+    getCityDomainSlugs(city).map((corridor) => ({ city, corridor }))
+  );
+  const pairs = [...getAllCityCorridorPairs(), ...categories];
   return pairs.map((pair) => ({
     city: pair.city,
     corridor: pair.corridor,
@@ -41,11 +37,13 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: CorridorPageProps): Promise<Metadata> {
   const { city, corridor } = await params;
-  const domainInfo = DOMAIN_SLUG_MAP[corridor.toLowerCase()];
-  if (domainInfo) {
+  const domain = JOB_DOMAINS[corridor.toLowerCase()];
+  if (domain) {
+    const { total } = getJobsByCityAndDomain(city, corridor, 1);
+    if (total === 0) return { title: 'Jobs Not Found' };
     const cityLabel = city.charAt(0).toUpperCase() + city.slice(1).replace(/-/g, ' ');
-    const title = `${domainInfo.label} Jobs in ${cityLabel} | MapMyCareer`;
-    const description = `Explore verified ${domainInfo.label} openings in ${cityLabel} with interactive geo-spatial office mapping and INR LPA salary benchmarks.`;
+    const title = `${total} ${domain} Jobs in ${cityLabel}`;
+    const description = `Explore ${total} ${domain} openings in ${cityLabel} with interactive geo-spatial office mapping and INR LPA salary benchmarks.`;
     return {
       title,
       description,
@@ -58,13 +56,13 @@ export async function generateMetadata({ params }: CorridorPageProps): Promise<M
   const config = getCorridorConfig(city, corridor);
 
   if (!config) {
-    return { title: 'Tech Corridor Not Found | MapMyCareer' };
+    return { title: 'Tech Corridor Not Found' };
   }
 
   const jobs = getJobsByCityAndCorridor(city, corridor);
   const countDisplay = jobs.length > 0 ? `${jobs.length}+` : 'Explore';
 
-  const title = `${countDisplay} ${config.displayName} Tech Openings | Campus Radar & Metro Guide`;
+  const title = `${countDisplay} ${config.displayName} Tech Openings | Metro Guide`;
   const description = `Discover ${jobs.length} verified software engineering, developer, and cloud tech roles in ${config.displayName} (${config.cityDisplayName}). Mapped to exact office campuses with commute insights and salary benchmarks.`;
 
   return {
@@ -92,13 +90,16 @@ export async function generateMetadata({ params }: CorridorPageProps): Promise<M
 
 export default async function CorridorJobsPage({ params }: CorridorPageProps) {
   const { city, corridor } = await params;
-  const domainInfo = DOMAIN_SLUG_MAP[corridor.toLowerCase()];
-  if (domainInfo) {
+  const domain = JOB_DOMAINS[corridor.toLowerCase()];
+  if (domain) {
+    const { total, jobs: listed } = getJobsByCityAndDomain(city, corridor);
+    if (total === 0) notFound();
+
     const cityLabel = city.charAt(0).toUpperCase() + city.slice(1).replace(/-/g, ' ');
     const domainSchema = {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      name: `${domainInfo.label} Jobs in ${cityLabel}`,
+      name: `${domain} Jobs in ${cityLabel}`,
       url: `https://www.mapmycareer.online/jobs/${city}/${corridor}`,
       isPartOf: { '@type': 'WebSite', name: 'MapMyCareer', url: 'https://www.mapmycareer.online' },
     };
@@ -106,19 +107,35 @@ export default async function CorridorJobsPage({ params }: CorridorPageProps) {
       <>
         <main className="min-h-screen bg-zinc-950 text-zinc-100 px-6 py-12 max-w-5xl mx-auto">
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(domainSchema) }} />
-          <Link href="/" className="inline-flex items-center gap-2 text-xs font-medium text-blue-400 hover:text-blue-300 mb-6">
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to Interactive Map Radar
+          <Link href={`/jobs/${city}`} className="inline-flex items-center gap-2 text-xs font-medium text-blue-400 hover:text-blue-300 mb-6">
+            <ArrowLeft className="h-3.5 w-3.5" /> All jobs in {cityLabel}
           </Link>
-          <h1 className="text-3xl font-bold tracking-tight mb-3">{domainInfo.label} Openings in {cityLabel}</h1>
-          <p className="text-zinc-400 text-sm mb-8">
-            Explore live {domainInfo.label} roles across {cityLabel} business districts and IT corridors with exact office coordinates and INR LPA salary benchmarks.
+          <h1 className="text-3xl font-bold tracking-tight mb-3">{total} {domain} Openings in {cityLabel}</h1>
+          <p className="text-zinc-400 text-sm mb-6">
+            {total > listed.length ? `The ${listed.length} most recently verified roles are listed below.` : 'All current roles are listed below.'}
           </p>
           <Link
-            href={`/?city=${encodeURIComponent(cityLabel)}&domain=${encodeURIComponent(domainInfo.value)}`}
+            href={`/?city=${encodeURIComponent(cityLabel)}&domain=${encodeURIComponent(domain)}`}
             className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition"
           >
-            Open {domainInfo.label} Radar for {cityLabel} <ArrowRight className="h-4 w-4" />
+            Open {domain} Radar for {cityLabel} <ArrowRight className="h-4 w-4" />
           </Link>
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+            {listed.map((job) => (
+              <li key={job.id} className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+                <h2 className="font-bold text-white">{job.title}</h2>
+                <p className="text-xs font-semibold text-zinc-400">{job.company}</p>
+                <p className="mt-2 text-xs text-zinc-400">
+                  {[job.hub || job.city, job.experience_level, job.salary_range].filter(Boolean).join(' · ')}
+                </p>
+                {job.apply_url && /^https?:\/\//.test(job.apply_url) && (
+                  <a href={job.apply_url} target="_blank" rel="nofollow noopener noreferrer" className="mt-3 inline-block text-xs font-bold text-blue-400 hover:underline">
+                    Apply on company site
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
         </main>
         <SiteFooter />
       </>
@@ -199,54 +216,6 @@ export default async function CorridorJobsPage({ params }: CorridorPageProps) {
             },
           },
         ],
-      },
-      {
-        '@type': 'ItemList',
-        name: `Verified Tech Openings in ${config.displayName}`,
-        numberOfItems: jobs.length,
-        itemListElement: jobs.slice(0, 15).map((job, idx) => ({
-          '@type': 'ListItem',
-          position: idx + 1,
-          item: {
-            '@type': 'JobPosting',
-            title: job.title,
-            description: `${job.title} at ${job.company} located in ${job.hub || config.displayName}.`,
-            datePosted: '2026-09-01',
-            validThrough: '2026-12-31',
-            hiringOrganization: {
-              '@type': 'Organization',
-              name: job.company,
-            },
-            jobLocation: {
-              '@type': 'Place',
-              address: {
-                '@type': 'PostalAddress',
-                streetAddress: job.hub || config.streetAddress || config.primaryTowers[0] || `${config.displayName} Tech Corridor`,
-                addressLocality: config.displayName,
-                addressRegion: config.addressRegion || config.cityDisplayName,
-                postalCode: config.postalCode || '110001',
-                addressCountry: 'IN',
-              },
-              geo: {
-                '@type': 'GeoCoordinates',
-                latitude: job.lat,
-                longitude: job.lon,
-              },
-            },
-            baseSalary: job.salary_range
-              ? {
-                  '@type': 'MonetaryAmount',
-                  currency: 'INR',
-                  value: {
-                    '@type': 'QuantitativeValue',
-                    value: job.salary_range,
-                    unitText: 'YEAR',
-                  },
-                }
-              : undefined,
-            employmentType: job.job_type || 'FULL_TIME',
-          },
-        })),
       },
     ],
   };

@@ -286,3 +286,45 @@ export function getJobsStats(): JobsStats {
     cities: citySlugs.length,
   };
 }
+
+export const JOB_DOMAINS: Record<string, string> = {
+  tech: 'Engineering & Tech',
+  sales: 'Sales',
+  marketing: 'Marketing',
+  finance: 'Finance',
+};
+
+/**
+ * Count and newest few jobs for a city + domain slug. Uses LIMIT so large
+ * cities are not parsed into memory in full.
+ */
+export function getJobsByCityAndDomain(citySlug: string, domainSlug: string, limit = 30): { total: number; jobs: Job[] } {
+  const city = citySlug.trim().toLowerCase();
+  const domain = JOB_DOMAINS[domainSlug.trim().toLowerCase()];
+  if (!domain) return { total: 0, jobs: [] };
+
+  const db = getDatabase();
+  if (db) {
+    try {
+      const { total } = db
+        .prepare('SELECT COUNT(*) as total FROM jobs WHERE city_slug = ? AND domain = ?')
+        .get(city, domain) as { total: number };
+      const rows = db
+        .prepare('SELECT raw_json FROM jobs WHERE city_slug = ? AND domain = ? ORDER BY last_verified_at DESC, id LIMIT ?')
+        .all(city, domain, limit) as RawDbRow[];
+      return { total, jobs: rows.map((row) => JSON.parse(row.raw_json) as Job) };
+    } catch (err) {
+      console.warn('[db] Error executing getJobsByCityAndDomain on SQLite, falling back to JSON:', err);
+    }
+  }
+
+  const matched = getJobsByCity(city).filter((job) => job.domain === domain);
+  return { total: matched.length, jobs: matched.slice(0, limit) };
+}
+
+/**
+ * Domain slugs that have at least one job in the city
+ */
+export function getCityDomainSlugs(citySlug: string): string[] {
+  return Object.keys(JOB_DOMAINS).filter((slug) => getJobsByCityAndDomain(citySlug, slug, 1).total > 0);
+}
