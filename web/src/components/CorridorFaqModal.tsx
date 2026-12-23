@@ -1,5 +1,6 @@
 'use client';
 
+import { JOB_TOTAL, COMPANY_TOTAL, CYBER_CITY_JOBS } from '../lib/jobStats';
 import React from 'react';
 import Link from 'next/link';
 import {
@@ -76,7 +77,7 @@ export const CorridorFaqModal: React.FC<CorridorFaqModalProps> = ({ isOpen, onCl
               What is the average tech salary in DLF Cyber City vs Outer Ring Road Bengaluru?
             </h3>
             <p className="leading-relaxed text-zinc-600 dark:text-zinc-400">
-              According to verified compensation data across 10,500+ active roles, tech salaries in DLF Cyber City (Gurugram NCR) offer parity in base pay for senior positions while Outer Ring Road (ORR Bengaluru) yields higher equity grants for early-stage and Series B/C product firms:
+              According to verified compensation data across {JOB_TOTAL} active roles, tech salaries in DLF Cyber City (Gurugram NCR) offer parity in base pay for senior positions while Outer Ring Road (ORR Bengaluru) yields higher equity grants for early-stage and Series B/C product firms:
             </p>
             <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
               <table className="w-full text-left text-[11px]">
@@ -143,7 +144,7 @@ export const CorridorFaqModal: React.FC<CorridorFaqModalProps> = ({ isOpen, onCl
                 onClick={onClose}
                 className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950 dark:text-blue-300"
               >
-                DLF Cyber City (900+ jobs) →
+                DLF Cyber City ({CYBER_CITY_JOBS} jobs) →
               </Link>
               <Link
                 href="/jobs/bengaluru/outer-ring-road"
@@ -178,7 +179,7 @@ export const CorridorFaqModal: React.FC<CorridorFaqModalProps> = ({ isOpen, onCl
                   E-E-A-T Verification & Salary Benchmark Methodology
                 </h4>
                 <p className="leading-relaxed text-zinc-600 dark:text-zinc-400">
-                  Every position on MapMyCareer is verified against <strong>10,500+ active company career portals</strong>, matched to sub-meter <strong>exact coordinate geocoding</strong>, and indexed against levels.fyi and verified peer benchmarks.
+                  Every position on MapMyCareer is verified against <strong>{JOB_TOTAL} job listings from {COMPANY_TOTAL} companies</strong>, matched to sub-meter <strong>exact coordinate geocoding</strong>, and indexed against levels.fyi and verified peer benchmarks.
                 </p>
                 <div className="pt-2 border-t border-blue-200/60 dark:border-blue-900/40 flex flex-wrap items-center gap-3">
                   <span className="font-semibold text-zinc-800 dark:text-zinc-200">

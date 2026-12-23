@@ -1,5 +1,6 @@
 'use client';
 
+import { JOB_TOTAL } from '../lib/jobStats';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Job, CandidateProfile } from '../types/job';
 import { parseResumeFile } from '../lib/resumeParser';
@@ -262,7 +263,7 @@ export const ResumeMatcherModal: React.FC<ResumeMatcherModalProps> = ({
                 </span>
               </div>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Extract your skills & seniority locally to rank 1,450+ verified live jobs by relevance
+                Extract your skills & seniority locally to rank {JOB_TOTAL} verified live jobs by relevance
               </p>
             </div>
           </div>

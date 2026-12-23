@@ -6,9 +6,9 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat&logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-v4-38B2AC?style=flat&logo=tailwind-css)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Dataset: 100% Real](https://img.shields.io/badge/Dataset-1450%2B%20Verified%20Live%20Jobs-success.svg)](data/sample_jobs.json)
+[![Dataset: 100% Real](https://img.shields.io/badge/Dataset-38000%2B%20Verified%20Live%20Jobs-success.svg)](data/sample_jobs.json)
 
-**MapMyCareer** is a modern Next.js geo-spatial intelligence and career utility platform designed to map, explore, and analyze **1,450+ verified real tech job openings** across major technology corridors in India — covering innovation hubs in **Bengaluru**, **Hyderabad**, **Delhi NCR (Gurugram, Noida, Delhi)**, **Pune**, **Mumbai**, and **Chennai**.
+**MapMyCareer** is a modern Next.js geo-spatial intelligence and career utility platform designed to map, explore, and analyze **38,000+ verified real tech job openings** across major technology corridors in India — covering innovation hubs in **Bengaluru**, **Hyderabad**, **Delhi NCR (Gurugram, Noida, Delhi)**, **Pune**, **Mumbai**, and **Chennai**.
 
 > [!IMPORTANT]
 > **100% Real Live Job Postings — No Fake Listings**:
@@ -20,7 +20,7 @@
 
 ## 🌟 Key Highlights
 
-- 📍 **100% Verified Real Jobs**: 1,450+ active job openings aggregated and verified from live postings across 270+ leading tech employers.
+- 📍 **100% Verified Real Jobs**: 38,000+ active job openings aggregated and verified from live postings across 270+ leading tech employers.
 - 🎯 **Pinpoint Campus & Office Accuracy**: Verified building-level latitude and longitude (e.g. Adobe Sector 132 Campus, Google RMZ Infinity, Microsoft Gachibowli R&D, Amazon WTC Brigade Gateway).
 - ⚡ **CareerForge Non-AI Utility Engines**:
   - **100-Point ATS Heuristic Auditor**: Action verb analysis, Google XYZ metric quantification, section structure audit, and word density check with direct drag-and-drop (`.pdf`, `.docx`, `.txt`, `.md`) file parsing.

@@ -4,6 +4,7 @@
  * with instant fallback when EDGE_CONFIG is not configured.
  */
 
+import { BANNER_MESSAGE } from './jobStats';
 import { get } from '@vercel/edge-config';
 
 export interface EdgeConfigFlags {
@@ -14,7 +15,7 @@ export interface EdgeConfigFlags {
 }
 
 const DEFAULT_FLAGS: EdgeConfigFlags = {
-  bannerAnnouncement: '🚀 1,450+ verified live tech jobs across Bengaluru, NCR & Hyderabad mapped with campus accuracy!',
+  bannerAnnouncement: BANNER_MESSAGE,
   maintenanceMode: false,
   enableAiPreview: false,
   featuredCorridor: 'Outer Ring Road & DLF Cyber City',

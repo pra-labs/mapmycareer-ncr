@@ -1,5 +1,6 @@
 'use client';
 
+import { BANNER_MESSAGE } from '../lib/jobStats';
 import React, { useState, useEffect } from 'react';
 import { Sparkles, X, ArrowRight } from 'lucide-react';
 
@@ -10,7 +11,7 @@ interface AnnouncementBannerProps {
 }
 
 export function AnnouncementBanner({
-  initialMessage = '🚀 1,450+ verified live tech jobs across Bengaluru, NCR & Hyderabad mapped with campus accuracy!',
+  initialMessage = BANNER_MESSAGE,
 }: AnnouncementBannerProps) {
   const [isOpen, setIsOpen] = useState(false);
 

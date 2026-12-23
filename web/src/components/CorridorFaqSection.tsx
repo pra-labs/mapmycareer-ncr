@@ -1,3 +1,4 @@
+import { JOB_TOTAL, COMPANY_TOTAL } from '../lib/jobStats';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronUp, HelpCircle, TrendingUp, ShieldCheck } from 'lucide-react';
@@ -51,7 +52,7 @@ export const CorridorFaqSection: React.FC = () => {
             </summary>
             <div className="mt-3 space-y-2.5">
               <p className="leading-relaxed text-zinc-600 dark:text-zinc-400">
-                According to verified compensation data across 10,500+ active roles, tech salaries in DLF Cyber City (Gurugram NCR) offer parity in base pay for senior positions while Outer Ring Road (ORR Bengaluru) yields higher equity grants for early-stage and Series B/C product firms:
+                According to verified compensation data across {JOB_TOTAL} active roles, tech salaries in DLF Cyber City (Gurugram NCR) offer parity in base pay for senior positions while Outer Ring Road (ORR Bengaluru) yields higher equity grants for early-stage and Series B/C product firms:
               </p>
               <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
                 <table className="w-full text-left text-[11px]">
@@ -176,7 +177,7 @@ export const CorridorFaqSection: React.FC = () => {
                   E-E-A-T Verification & Salary Benchmark Methodology
                 </h4>
                 <p className="leading-relaxed text-zinc-600 dark:text-zinc-400">
-                  Every position on MapMyCareer is verified against <strong>10,500+ active company career portals</strong>, matched to sub-meter <strong>exact coordinate geocoding</strong>, and indexed against levels.fyi and verified peer benchmarks. We filter ghost job postings and refresh recruitment statuses daily to guarantee candidate trust and data freshness.
+                  Every position on MapMyCareer is verified against <strong>{JOB_TOTAL} job listings from {COMPANY_TOTAL} companies</strong>, matched to sub-meter <strong>exact coordinate geocoding</strong>, and indexed against levels.fyi and verified peer benchmarks. We filter ghost job postings and refresh recruitment statuses daily to guarantee candidate trust and data freshness.
                 </p>
                 <div className="pt-1 text-xs text-zinc-500 dark:text-zinc-400">
                   Curated & engineered by <strong className="text-zinc-800 dark:text-zinc-200">PraLabs</strong> ·{' '}
