@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { SiteFooter } from '../../../components/SiteFooter';
 import { notFound } from 'next/navigation';
 import { MapPin, Building2, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Job } from '@/types/job';
@@ -332,6 +333,7 @@ export default async function CityJobsPage({ params }: CityPageProps) {
           )}
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
+import { VisitorFingerprint } from '../components/VisitorFingerprint';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -261,6 +262,7 @@ export default function RootLayout({
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         {children}
+        <VisitorFingerprint />
         <Script
           src="https://analytics.pralabs.dev/script.js"
           data-website-id="60d1d5cb-713d-45c9-bb85-b174795c99cd"

@@ -5,6 +5,7 @@ import { Job, FilterState, CandidateProfile, JobMatchResult } from '../types/job
 import { filterJobs, extractUniqueValues } from '../lib/filterUtils';
 import { scoreJobMatch } from '../lib/resumeMatcher';
 import { trackEvent } from '../lib/analytics';
+import { SiteFooter } from '../components/SiteFooter';
 import { Header } from '../components/Header';
 import { FilterBar, SortOption } from '../components/FilterBar';
 import { JobCard } from '../components/JobCard';
@@ -344,7 +345,7 @@ export default function Home() {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-zinc-100 dark:bg-zinc-950">
+    <div className="flex h-[calc(100dvh-var(--consent-h,0px))] flex-col bg-zinc-100 dark:bg-zinc-950">
       {/* Dynamic Announcement Banner (Vercel Edge Config) */}
       <AnnouncementBanner />
 
@@ -616,7 +617,7 @@ export default function Home() {
 
         {/* Mobile Floating View Switcher Pill — positioned with safe-area spacing */}
         <div
-          style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}
+          style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + var(--consent-h, 0px) + 40px)' }}
           className="fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full border border-zinc-200/80 bg-zinc-900/90 p-1.5 shadow-2xl backdrop-blur-md dark:border-zinc-700/80 dark:bg-zinc-900/95 lg:hidden"
         >
           <button
@@ -648,6 +649,8 @@ export default function Home() {
           </button>
         </div>
       </div>
+
+      <SiteFooter />
 
       {/* Job Details Popup Modal */}
       <JobDetailsModal
