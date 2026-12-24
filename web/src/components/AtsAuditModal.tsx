@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AtsAuditReport, auditAtsScore, generateAtsFixPrompt } from '../lib/atsAuditor';
 import { parseResumeFile } from '../lib/resumeParser';
+import { trackEvent } from '../lib/analytics';
 import {
   X,
   Sparkles,
@@ -103,6 +104,7 @@ export const AtsAuditModal: React.FC<AtsAuditModalProps> = ({
       }
       setResumeText(extractedText);
       setLoadedFileName(file.name);
+      trackEvent('ats_audit_completed', { source: 'upload' });
     } catch (err: unknown) {
       const errorMsg = err instanceof Error ? err.message : 'Failed to parse uploaded file.';
       setParseError(errorMsg);

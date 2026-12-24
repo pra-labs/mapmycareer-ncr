@@ -23,7 +23,11 @@ export type AnalyticsEventName =
   | 'job_apply_outbound'
   | 'ai_assistant_used'
   | 'resume_matcher_applied'
-  | 'resume_builder_export';
+  | 'resume_builder_export'
+  | 'talent_alert_submitted'
+  | 'ats_audit_completed'
+  | 'dev_profile_audited'
+  | 'recruiter_email_verified';
 
 // Sensitive query parameters or tokens to strip from URLs / payloads
 const SENSITIVE_PARAM_REGEX = /(token|auth|key|secret|password|access_token|refresh_token|id_token|session|bearer)=([^&]+)/gi;

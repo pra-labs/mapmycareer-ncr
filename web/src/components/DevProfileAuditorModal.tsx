@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { auditGitHubProfile, ProofOfWorkAuditResult } from '../lib/devProfileAuditor';
 import { calculateNoticePeriod, NoticePeriodCalculation } from '../lib/holidayService';
+import { trackEvent } from '../lib/analytics';
 
 // Custom inline SVG for standard GitHub Mark
 const GitHubIcon: React.FC<{ className?: string }> = ({ className = 'h-4 w-4' }) => (
@@ -75,6 +76,7 @@ export const DevProfileAuditorModal: React.FC<DevProfileAuditorModalProps> = ({
     try {
       const res = await auditGitHubProfile(username);
       setAuditResult(res);
+      trackEvent('dev_profile_audited', { tool: 'github' });
     } catch (err: unknown) {
       setAuditError(err instanceof Error ? err.message : 'Failed to audit profile');
     } finally {
@@ -88,6 +90,7 @@ export const DevProfileAuditorModal: React.FC<DevProfileAuditorModalProps> = ({
     try {
       const res = await calculateNoticePeriod(resignationDate, noticeDays);
       setNoticeResult(res);
+      trackEvent('dev_profile_audited', { tool: 'notice_period', notice_days: noticeDays });
     } catch (err: unknown) {
       console.error(err);
     } finally {

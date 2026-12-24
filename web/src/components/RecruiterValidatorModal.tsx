@@ -7,6 +7,7 @@ import {
   generateOutreachTemplates,
   OutreachTemplates,
 } from '../lib/emailValidator';
+import { trackEvent } from '../lib/analytics';
 import {
   X,
   MailCheck,
@@ -95,6 +96,7 @@ export const RecruiterValidatorModal: React.FC<RecruiterValidatorModalProps> = (
       if (res.ok) {
         const data: DeliverabilityStatus = await res.json();
         setStatus(data);
+        trackEvent('recruiter_email_verified', { confidence: data.confidence });
       }
     } catch {
       // Fallback to client-side evaluation already set

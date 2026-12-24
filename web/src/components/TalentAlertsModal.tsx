@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, BellRing, ShieldCheck, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { validateEmailSyntax } from '@/lib/emailValidator';
+import { trackEvent } from '@/lib/analytics';
 
 export interface TalentAlertsModalProps {
   isOpen: boolean;
@@ -121,6 +122,10 @@ export const TalentAlertsModal: React.FC<TalentAlertsModalProps> = ({
         throw new Error(data.error || 'Failed to enroll in talent alerts');
       }
 
+      trackEvent('talent_alert_submitted', {
+        preferred_city: preferredCity,
+        notice_period: noticePeriod,
+      });
       setStatus('success');
     } catch (err: unknown) {
       setStatus('error');
